@@ -140,7 +140,7 @@
                 <a class="btn" href="{{ route('shop') }}" data-filter-link>See all products</a>
             </div>
         @else
-            <ul @class(['pgrid', 'list' => $f['view'] === 'list']) data-stagger="0.05">
+            <ul @class(['pgrid', 'list' => $f['view'] === 'list']) data-card-grid>
                 @foreach ($products as $product)
                     <x-product-card :product="$product" :index="$loop->index" />
                     @if ($loop->iteration === 6 && $products->count() > 6 && (! isset($shopPromoBanner) || $shopPromoBanner !== null))

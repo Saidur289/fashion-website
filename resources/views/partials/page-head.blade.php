@@ -2,8 +2,9 @@
     Inner-page banner, Hara style: photo on the right, title and breadcrumb on the left.
     $crumbs = [[label, url|null], ...]; optional $banner = image path for this page.
 --}}
+@php $phBanner = $banner ?? 'images/banners/twin-left.png'; @endphp
 <section class="phero">
-    <img class="phero-bg" src="{{ asset($banner ?? 'images/banners/twin-left.png') }}" alt="" width="1024" height="576">
+    <img class="phero-bg" data-shop-banner src="{{ asset($phBanner) }}?v={{ @filemtime(public_path($phBanner)) ?: 1 }}" alt="" width="1024" height="576">
     <div class="wrap">
         <h1 class="ptitle-in" data-shop-title>{{ $title }}</h1>
         <nav class="crumbs" aria-label="Breadcrumb">

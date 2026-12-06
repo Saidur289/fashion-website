@@ -66,7 +66,7 @@
                 <x-icon name="chevron-down" size="14" />
             </span>
             <label class="vh" for="q1">Search products</label>
-            <input id="q1" name="q" type="search" placeholder="I'm looking for… ({{ $menuCategories->sum('products_count') }}+ products)">
+            <input id="q1" name="q" type="search" placeholder="Search product">
             <button type="submit" aria-label="Search"><x-icon name="search" size="18" /></button>
             <div class="suggest" data-suggest hidden></div>
         </form>
@@ -154,7 +154,7 @@
     <div class="msearch">
         <form class="search" role="search" action="{{ route('search') }}" method="get" data-live-search>
             <label class="vh" for="q2">Search products</label>
-            <input id="q2" name="q" type="search" placeholder="Search in {{ $menuCategories->sum('products_count') }}+ products…">
+            <input id="q2" name="q" type="search" placeholder="Search product">
             <button type="submit" aria-label="Search"><x-icon name="search" size="18" /></button>
             <div class="suggest" data-suggest hidden></div>
         </form>

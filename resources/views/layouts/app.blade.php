@@ -59,9 +59,7 @@
 
     <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-    <button class="totop" type="button" aria-label="Back to top" data-totop>
-        <x-icon name="arrow-up" size="20" />
-    </button>
+    <button class="totop" type="button" aria-label="Back to top" data-totop>TOP</button>
 
     {{-- Cart state for the header mini-cart (kept in the session on the server). --}}
     @php

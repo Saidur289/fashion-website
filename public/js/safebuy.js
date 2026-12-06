@@ -135,7 +135,14 @@
       });
     });
 
-    var targets = $$('[data-reveal], [data-motion], [data-stagger]', scope);
+    // Assign alternating stagger delays for scroll-revealed product grids.
+    $$('[data-card-grid]', scope).forEach(function (grid) {
+      $$(':scope > .card', grid).forEach(function (card, idx) {
+        card.style.setProperty('--md', ((idx % 2) * 0.09).toFixed(2) + 's');
+      });
+    });
+
+    var targets = $$('[data-reveal], [data-motion], [data-stagger], [data-card-grid] > .card', scope);
     if (!revealIO || reduceMotion) {
       targets.forEach(function (el) { el.classList.add('in'); });
       return;
@@ -909,6 +916,7 @@
         shop.innerHTML = data.html;
         shop.classList.remove('busy');
         var t = $('[data-shop-title]'); if (t && data.title) t.textContent = data.title;
+        var bn = $('[data-shop-banner]'); if (bn && data.banner) bn.src = data.banner;
         if (push !== false) history.pushState({ shop: true }, '', url);
         initPrice(shop);
         initMotion(shop);
@@ -989,9 +997,10 @@
     });
   });
 
-  /* ---------- before / after compare ---------- */
+  /* ---------- before / after compare (drag ONLY via the circular knob) ---------- */
   var cmp = $('[data-compare]');
   var range = $('[data-compare-range]');
+  var knob = $('[data-compare-knob]');
   var touched = false;
   var raf = null;
   function setPos(v) { if (cmp) cmp.style.setProperty('--pos', v + '%'); }
@@ -1001,6 +1010,39 @@
       if (raf) cancelAnimationFrame(raf);
       setPos(range.value);
     });
+  }
+  if (knob && cmp) {
+    var dragging = false;
+    var moveToClientX = function (clientX) {
+      var rect = cmp.getBoundingClientRect();
+      if (!rect.width) return;
+      var pct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+      setPos(pct);
+      if (range) range.value = Math.round(pct);
+    };
+    knob.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      touched = true;
+      if (raf) cancelAnimationFrame(raf);
+      dragging = true;
+      cmp.classList.add('dragging');
+      if (knob.setPointerCapture) knob.setPointerCapture(e.pointerId);
+      moveToClientX(e.clientX);
+    });
+    knob.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      moveToClientX(e.clientX);
+    });
+    var endDrag = function (e) {
+      if (!dragging) return;
+      dragging = false;
+      cmp.classList.remove('dragging');
+      if (knob.releasePointerCapture && e.pointerId !== undefined) {
+        try { knob.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      }
+    };
+    knob.addEventListener('pointerup', endDrag);
+    knob.addEventListener('pointercancel', endDrag);
   }
   function sweepCompare() {
     if (!cmp || touched || reduceMotion) return;
@@ -1023,7 +1065,7 @@
     var tIndex = 0, tTimer = null;
     var showQuote = function (i) {
       tIndex = (i + quotes.length) % quotes.length;
-      quotes.forEach(function (q, n) { q.classList.toggle('on', n === tIndex); });
+      quotes.forEach(function (q, n) { var active = n === tIndex; q.classList.toggle('on', active); q.setAttribute('aria-hidden', active ? 'false' : 'true'); });
       tdots.forEach(function (d, n) { d.classList.toggle('on', n === tIndex); d.setAttribute('aria-current', n === tIndex ? 'true' : 'false'); });
     };
     var tRestart = function () { clearInterval(tTimer); tTimer = setInterval(function () { showQuote(tIndex + 1); }, 7000); };

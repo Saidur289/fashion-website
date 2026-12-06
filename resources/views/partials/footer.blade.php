@@ -102,7 +102,6 @@
                     <a href="{{ $href }}">{{ $label }}</a>
                 @endforeach
             </nav>
-            <span class="fcredit">Developed by <a href="https://web.facebook.com/profile.php?id=61592982546889" target="_blank" rel="noopener">QAMARIZ</a></span>
         </div>
     </div>
 </footer>

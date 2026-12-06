@@ -7,6 +7,7 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Tag;
+use App\Services\StorefrontLayout;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -75,9 +76,12 @@ class ShopController extends Controller
             ->paginate($f['per_page'])
             ->withQueryString();
 
+        $banner = $this->resolveBanner($context, $f);
+
         $data = [
             'title' => $title,
             'crumbs' => $crumbs,
+            'banner' => $banner,
             'context' => $context,
             'f' => $f,
             'products' => $products,
@@ -91,10 +95,34 @@ class ShopController extends Controller
             return response()->json([
                 'html' => view('shop._main', $data)->render(),
                 'title' => $title,
+                'banner' => asset($banner),
             ]);
         }
 
         return view('shop.index', $data);
+    }
+
+    private function resolveBanner(array $context, array $f): string
+    {
+        $isGadget = ($context['group'] ?? null) === Category::GROUP_GADGET
+            || (($context['category'] ?? null)?->group === Category::GROUP_GADGET);
+
+        if (! $isGadget && ! empty($f['cat'])) {
+            $groups = Category::whereIn('slug', $f['cat'])->pluck('group')->unique();
+            $isGadget = $groups->count() === 1 && $groups->first() === Category::GROUP_GADGET;
+        }
+
+        if (! $isGadget && ! empty($context['brand'])) {
+            $groups = Category::whereHas('products', fn ($q) => $q->where('is_active', true)->where('brand_id', $context['brand']->id))
+                ->pluck('group')->unique();
+            $isGadget = $groups->count() === 1 && $groups->first() === Category::GROUP_GADGET;
+        }
+
+        if ($isGadget) {
+            return StorefrontLayout::banner('twin_right')?->image ?: 'images/banners/twin-right.png';
+        }
+
+        return StorefrontLayout::banner('twin_left')?->image ?: 'images/banners/twin-left.png';
     }
 
     private function filters(Request $request, array $context): array

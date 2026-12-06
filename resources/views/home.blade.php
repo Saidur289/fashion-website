@@ -156,14 +156,12 @@
                 <div class="sb-mid-wrap">
                     <div class="sb-ess-head">
                         <h2 class="sb-sec-title" id="t-cats">{{ $section->title ?: 'Beauty & Lifestyle Essentials' }}</h2>
-                        <svg class="sb-wave" viewBox="0 0 64 12" fill="none" aria-hidden="true">
-                            <path d="M2 7c6-6 12-6 18 0s12 6 18 0 12-6 18 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
+                        <x-squiggle />
                     </div>
                     <div class="sb-ess-grid">
                         <a class="sb-ess-card st" style="--sd: .06s" href="{{ route('shop', ['group' => 'beauty']) }}">
                             <div class="sb-ess-img">
-                                <img src="{{ asset('images/banners/cat-kbeauty.webp') }}" alt="K-Beauty" loading="lazy" width="600" height="600">
+                                <img src="{{ asset('images/banners/cat-kbeauty.webp') }}?v={{ @filemtime(public_path('images/banners/cat-kbeauty.webp')) ?: 1 }}" alt="K-Beauty" loading="lazy" width="600" height="600">
                             </div>
                             <div class="sb-ess-body">
                                 <h3>K-Beauty</h3>
@@ -173,7 +171,7 @@
                         </a>
                         <a class="sb-ess-card st" style="--sd: .14s" href="{{ route('shop', ['group' => 'gadget']) }}">
                             <div class="sb-ess-img">
-                                <img src="{{ asset('images/banners/cat-lifestyle.webp') }}" alt="Smart Lifestyle" loading="lazy" width="600" height="600">
+                                <img src="{{ asset('images/banners/cat-lifestyle.webp') }}?v={{ @filemtime(public_path('images/banners/cat-lifestyle.webp')) ?: 1 }}" alt="Smart Lifestyle" loading="lazy" width="600" height="600">
                             </div>
                             <div class="sb-ess-body">
                                 <h3>Smart Lifestyle</h3>
@@ -205,8 +203,9 @@
                                     <x-icon name="arrow-right" size="16" />
                                 </a>
                             </div>
+                            @php $promoImg = $promoBanner?->image ?: 'images/banners/offer-right.png'; @endphp
                             <div class="sb-promo-art st" style="--sd: .25s">
-                                <img class="sb-sway" src="{{ asset($promoBanner?->image ?: 'images/banners/offer-right.png') }}" alt="K-Beauty serum, cream, smart watch, earbuds and headphones" loading="lazy" width="577" height="433">
+                                <img class="sb-sway" src="{{ asset($promoImg) }}?v={{ @filemtime(public_path($promoImg)) ?: 1 }}" alt="K-Beauty serum, cream, smart watch, earbuds and headphones" loading="lazy" width="577" height="433">
                             </div>
                         </div>
                     </div>
@@ -471,7 +470,7 @@
                             </div>
                             <span class="chip l">Counterfeit</span>
                             <span class="chip r">SafeBuy</span>
-                            <span class="handle" data-compare-handle><span class="knob"><x-icon name="arrows-lr" size="20" stroke="2" /></span></span>
+                            <span class="handle" data-compare-handle><span class="knob" data-compare-knob><x-icon name="arrows-lr" size="20" stroke="2" /></span></span>
                             <input type="range" min="0" max="100" step="1" value="50" aria-label="Drag to compare counterfeit and SafeBuy original" data-compare-range>
                         </div>
                         <p class="hint"><x-icon name="arrows-lr" size="16" />Drag the handle to compare</p>
@@ -496,14 +495,16 @@
                         <x-squiggle />
                     </div>
                     <svg class="qmark" viewBox="0 0 64 48" aria-hidden="true"><path d="M0 48V28C0 12 8 3 24 0l3 6C17 9 13 15 13 22h11v26zm37 0V28c0-16 8-25 24-28l3 6c-10 3-14 9-14 16h11v26z" fill="currentColor"/></svg>
-                    @foreach ($testiList as $t)
-                        <div class="tq @if ($loop->first) on @endif" data-tq>
-                            <blockquote>“{{ $t->quote }}”</blockquote>
-                            @if ($t->photo)<img class="av" src="{{ asset($t->photo) }}" alt="" width="64" height="64" loading="lazy">@endif
-                            <div class="who">{{ $t->name }}</div>
-                            @if ($t->location)<div class="where">{{ $t->location }}</div>@endif
-                        </div>
-                    @endforeach
+                    <div class="tq-stage">
+                        @foreach ($testiList as $t)
+                            <div class="tq @if ($loop->first) on @endif" data-tq aria-hidden="{{ $loop->first ? 'false' : 'true' }}">
+                                <blockquote>“{{ $t->quote }}”</blockquote>
+                                @if ($t->photo)<img class="av" src="{{ asset($t->photo) }}" alt="" width="64" height="64" loading="lazy">@endif
+                                <div class="who">{{ $t->name }}</div>
+                                @if ($t->location)<div class="where">{{ $t->location }}</div>@endif
+                            </div>
+                        @endforeach
+                    </div>
                     @if ($testiList->count() > 1)
                         <div class="tdots">
                             @for ($i = 0; $i < $testiList->count(); $i++)

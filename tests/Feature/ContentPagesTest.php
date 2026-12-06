@@ -183,9 +183,14 @@ class ContentPagesTest extends TestCase
             ->assertOk()
             ->assertDontSee('href="mailto:"', false)
             ->assertDontSee('<h4>Store Location</h4>', false)
+            ->assertDontSee('Developed by', false)
+            ->assertSee('placeholder="Search product"', false)
+            ->assertSee('>TOP</button>', false)
+            ->assertSee('class="squig"', false)
             ->assertSee('fgrid-3');
 
         $cat = Category::create(['name' => 'Sunscreen', 'slug' => 'sunscreen', 'group' => 'beauty']);
+        $gcat = Category::create(['name' => 'Smart Watch', 'slug' => 'smart-watch', 'group' => 'gadget']);
         $p = Product::create([
             'category_id' => $cat->id,
             'name' => 'Test Sun Cream',
@@ -194,6 +199,11 @@ class ContentPagesTest extends TestCase
             'image' => 'images/brand/safebuy-logo.webp',
             'is_active' => true,
         ]);
+
+        $this->get('/shop?group=beauty')->assertOk()->assertSee('images/banners/twin-left.png');
+        $this->get('/shop?group=gadget')->assertOk()->assertSee('images/banners/twin-right.png');
+        $this->get('/category/'.$gcat->slug)->assertOk()->assertSee('images/banners/twin-right.png');
+        $this->get('/category/'.$cat->slug)->assertOk()->assertSee('images/banners/twin-left.png');
 
         $this->get('/wishlist?ids='.$p->id)
             ->assertOk()

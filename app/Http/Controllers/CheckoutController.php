@@ -111,7 +111,7 @@ class CheckoutController extends Controller
         return redirect()->route('order.thanks', $order);
     }
 
-    /** Payment methods switched on in .env. bKash only shows once its number is set. */
+    /** Payment methods switched on in .env / Admin Settings. Falls back to COD so checkout always offers a payment option. */
     private function payments(): array
     {
         $list = [];
@@ -120,6 +120,9 @@ class CheckoutController extends Controller
         }
         if (config('safebuy.bkash.enabled') && config('safebuy.bkash.number')) {
             $list['bkash'] = 'bKash';
+        }
+        if ($list === []) {
+            $list['cod'] = 'Cash on delivery';
         }
 
         return $list;
